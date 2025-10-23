@@ -1,4 +1,8 @@
 class DestinationService
+  def initialize(connection_feed)
+    @connection_feed = connection_feed
+  end
+
   def push_termination_or_rehire(record,
                                  is_termination)
     if is_termination
@@ -8,10 +12,10 @@ class DestinationService
       push_url = "https://xyz.com/employee/#{record[:id]}/rehire"
       source_type = "employee - rehire"
     end
-    if push_data
-      SentRecord.new(source_id: record[:id], source_type: source_type, sent_time: DateTime.now)
+    if push_data(push_url, record)
+      SentRecord.new(source_type, record[:id], DateTime.now)
     else
-      FailedRecord.new(source_id: record[:id], source_type: source_type, failed_time: DateTime.now)
+      FailedRecord.new(source_type, record[:id], DateTime.now)
     end
   end
 
